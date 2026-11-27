@@ -21,14 +21,55 @@ File name	Purpose
 logic_gates.v	Logic-gate RTL
 logic_gates_tb.v	All input combinations and VCD generation
  # Verilog  Program
- <img width="1920" height="1080" alt="EXP 2 BASIC_GATES V" src="https://github.com/user-attachments/assets/ace5103b-b74a-4950-b992-fa69c0199b79" />
+    module basic_gates (
+    input  wire a,
+    input  wire b,
+    output wire y_and,
+    output wire y_or,
+    output wire y_not
+    );
+
+    assign y_and = a & b;   // AND gate
+    assign y_or  = a | b;   // OR gate
+    assign y_not = ~a;      // NOT gate (inverter)
+
+    endmodule
+
 
 
 # **Test Bench Program**
-<img width="1920" height="1080" alt="EXP 2 TB2 V" src="https://github.com/user-attachments/assets/8d80a89d-7584-42ed-b24c-0fc3393f43a1" />
+    module tb2;
 
+    reg a, b;
+    wire y_and, y_or, y_not;
 
+    // Instantiate the design under test (DUT)
+    basic_gates uut (
+        .a(a),
+        .b(b),
+        .y_and(y_and),
+        .y_or(y_or),
+        .y_not(y_not)
+    );
 
+    initial begin
+        // ---- VCD dump setup ----
+        $dumpfile("basic_gates.vcd");   // name of the VCD file to be generated
+        $dumpvars(0, tb2);               // dump all signals in this testbench hierarchy
+
+        // ---- Apply all 4 input combinations ----
+        $monitor("Time=%0t a=%b b=%b | AND=%b OR=%b NOT(a)=%b", $time, a, b, y_and, y_or, y_not);
+
+        a = 0; b = 0; #10;
+        a = 0; b = 1; #10;
+        a = 1; b = 0; #10;
+        a = 1; b = 1; #10;
+
+        #10 $finish;
+    #10;
+    end
+
+    endmodule
 
 
  
@@ -80,6 +121,8 @@ Y_AND = A.B
 Y_OR = A+B
 Y_NOT = A'
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
+<img width="757" height="161" alt="DVE 2" src="https://github.com/user-attachments/assets/f144ead9-2ca1-48d6-ac7b-542758d27cc5" />
+
 Output
 # OUTPUT
 <img width="1920" height="1080" alt="EXP 2 WAVE" src="https://github.com/user-attachments/assets/91612acb-8261-4c33-ba9d-18e2802aebcf" />
